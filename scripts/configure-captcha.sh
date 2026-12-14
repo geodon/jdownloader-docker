@@ -16,9 +16,11 @@ if [ -n "${OPENROUTER_API_KEY:-}" ] || [ -n "${OLLAMA_URL:-}" ]; then
     cp /scripts/jac/glm-ocr/jacinfo.xml "${METHOD_DIR}/jacinfo.xml"
     ln -sf /scripts/glm-ocr.sh "${METHOD_DIR}/glm-ocr.sh"
     backends=
+    # Keep in sync with DEFAULT_PROVIDER_IGNORE in glm-ocr.sh.
+    ignore="${OPENROUTER_PROVIDER_IGNORE-Wafer}"
     for backend in ${GLM_OCR_BACKENDS:-openrouter ollama}; do
         case "${backend}" in
-            openrouter) [ -n "${OPENROUTER_API_KEY:-}" ] && backends="${backends} openrouter (${OPENROUTER_MODEL:-z-ai/glm-5.3-flash}${OPENROUTER_PROVIDER_IGNORE:+, ignoring ${OPENROUTER_PROVIDER_IGNORE}})," ;;
+            openrouter) [ -n "${OPENROUTER_API_KEY:-}" ] && backends="${backends} openrouter (${OPENROUTER_MODEL:-z-ai/glm-5.3-flash}${ignore:+, ignoring ${ignore}})," ;;
             ollama) [ -n "${OLLAMA_URL:-}" ] && backends="${backends} ollama (${OLLAMA_URL})," ;;
         esac
     done

@@ -89,7 +89,9 @@ The script tries the configured backends in the order of `GLM_OCR_BACKENDS`
   OpenRouter spreads a model across providers. A provider can serve it in a
   form that answers without reading the image: in December 2026, Wafer
   returned random text for every captcha while the other providers read it.
-  `OPENROUTER_PROVIDER_IGNORE` excludes such providers by name.
+  `OPENROUTER_PROVIDER_IGNORE` excludes such providers by name. When it is
+  unset, the script excludes `DEFAULT_PROVIDER_IGNORE` (`Wafer`); an empty
+  value excludes none. `configure-captcha.sh` repeats the default to log it.
 - `ollama`, enabled by `OLLAMA_URL`, sends the image to the `glm-ocr` model.
 
 The script removes everything but letters and digits from the answer, since
