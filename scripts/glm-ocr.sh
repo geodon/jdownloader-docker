@@ -6,7 +6,8 @@
 # Backends, enabled by their variables:
 # - openrouter: OPENROUTER_MODEL (default z-ai/glm-5.3-flash) on OpenRouter,
 #   with the API key in OPENROUTER_API_KEY. OPENROUTER_PROVIDER_IGNORE lists
-#   OpenRouter providers to skip, separated by commas.
+#   OpenRouter providers to skip, separated by commas; unset, it skips the
+#   providers known to misread captchas, and set empty, it skips none.
 # - ollama: glm-ocr on the Ollama server at OLLAMA_URL.
 # GLM_OCR_BACKENDS sets the order to try them (default "openrouter ollama").
 # Everything but letters and digits is removed from the answer. An answer
@@ -14,6 +15,9 @@
 # times per backend (default 5); then, or when a backend fails, the next
 # backend is tried.
 set -eu
+
+# OpenRouter providers that answer captchas without reading the image.
+DEFAULT_PROVIDER_IGNORE=Wafer
 
 LENGTH=6
 
@@ -26,7 +30,7 @@ crossed by a line. Reply with only those 6 characters, nothing else."
 query_openrouter() {
   base64 -w0 input.png \
     | jq -Rs --arg model "${OPENROUTER_MODEL:-z-ai/glm-5.3-flash}" --arg prompt "$PROMPT" \
-        --arg ignore "${OPENROUTER_PROVIDER_IGNORE:-}" '{
+        --arg ignore "${OPENROUTER_PROVIDER_IGNORE-$DEFAULT_PROVIDER_IGNORE}" '{
         model: $model,
         temperature: 0,
         max_tokens: 2000,
