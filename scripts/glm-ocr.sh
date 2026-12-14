@@ -5,7 +5,8 @@
 #
 # Backends, enabled by their variables:
 # - openrouter: OPENROUTER_MODEL (default z-ai/glm-5.3-flash) on OpenRouter,
-#   with the API key in OPENROUTER_API_KEY.
+#   with the API key in OPENROUTER_API_KEY. OPENROUTER_PROVIDER_IGNORE lists
+#   OpenRouter providers to skip, separated by commas.
 # - ollama: glm-ocr on the Ollama server at OLLAMA_URL.
 # GLM_OCR_BACKENDS sets the order to try them (default "openrouter ollama").
 # Everything but letters and digits is removed from the answer. An answer
@@ -24,7 +25,8 @@ crossed by a line. Reply with only those 6 characters, nothing else."
 # it does not show up in ps.
 query_openrouter() {
   base64 -w0 input.png \
-    | jq -Rs --arg model "${OPENROUTER_MODEL:-z-ai/glm-5.3-flash}" --arg prompt "$PROMPT" '{
+    | jq -Rs --arg model "${OPENROUTER_MODEL:-z-ai/glm-5.3-flash}" --arg prompt "$PROMPT" \
+        --arg ignore "${OPENROUTER_PROVIDER_IGNORE:-}" '{
         model: $model,
         temperature: 0,
         max_tokens: 2000,
@@ -32,7 +34,10 @@ query_openrouter() {
           {type: "text", text: $prompt},
           {type: "image_url", image_url: {url: ("data:image/png;base64," + .)}}
         ]}]
-      }' \
+      } + (
+        [$ignore | split(",")[] | gsub("^\\s+|\\s+$"; "") | select(. != "")]
+        | if length > 0 then {provider: {ignore: .}} else {} end
+      )' \
     | curl -sS --max-time 30 -H 'Content-Type: application/json' -H @/dev/fd/3 \
         --data-binary @- https://openrouter.ai/api/v1/chat/completions 3<<EOF
 Authorization: Bearer $OPENROUTER_API_KEY
