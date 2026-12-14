@@ -18,7 +18,7 @@ if [ -n "${OPENROUTER_API_KEY:-}" ] || [ -n "${OLLAMA_URL:-}" ]; then
     backends=
     for backend in ${GLM_OCR_BACKENDS:-openrouter ollama}; do
         case "${backend}" in
-            openrouter) [ -n "${OPENROUTER_API_KEY:-}" ] && backends="${backends} openrouter (${OPENROUTER_MODEL:-z-ai/glm-5.3-flash})," ;;
+            openrouter) [ -n "${OPENROUTER_API_KEY:-}" ] && backends="${backends} openrouter (${OPENROUTER_MODEL:-z-ai/glm-5.3-flash}${OPENROUTER_PROVIDER_IGNORE:+, ignoring ${OPENROUTER_PROVIDER_IGNORE}})," ;;
             ollama) [ -n "${OLLAMA_URL:-}" ] && backends="${backends} ollama (${OLLAMA_URL})," ;;
         esac
     done

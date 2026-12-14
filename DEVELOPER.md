@@ -86,6 +86,10 @@ The script tries the configured backends in the order of `GLM_OCR_BACKENDS`
   plain vertical bar of the captcha font, which glm-ocr reads as `1`. The
   bar stands for `l` or `I`, which the image does not tell apart, so no model
   can solve every captcha.
+  OpenRouter spreads a model across providers. A provider can serve it in a
+  form that answers without reading the image: in December 2026, Wafer
+  returned random text for every captcha while the other providers read it.
+  `OPENROUTER_PROVIDER_IGNORE` excludes such providers by name.
 - `ollama`, enabled by `OLLAMA_URL`, sends the image to the `glm-ocr` model.
 
 The script removes everything but letters and digits from the answer, since
